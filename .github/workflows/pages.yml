@@ -2,7 +2,7 @@ name: Publish compiled SANGUINIS playtest
 on:
   push:
     branches: [main]
-    paths: ['sanguinis-web-experimental.zip']
+    paths: ['sanguinis-web-experimental.zip', 'sanguinis-web-0.3-candidata.zip']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +28,14 @@ jobs:
           test -s site/index.html
           test -s site/index.wasm
           test -s site/index.pck
+          if [ -f sanguinis-web-0.3-candidata.zip ]; then
+            echo '41bad8eadba3eb41f7d16565e9a4e0029571d63183a66217662da18e7eb2f5fc  sanguinis-web-0.3-candidata.zip' | sha256sum -c -
+            mkdir -p site/0.3
+            unzip -q sanguinis-web-0.3-candidata.zip -d site/0.3
+            test -s site/0.3/index.html
+            test -s site/0.3/index.wasm
+            test -s site/0.3/index.pck
+          fi
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
