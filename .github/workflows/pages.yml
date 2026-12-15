@@ -2,7 +2,7 @@ name: Publish compiled SANGUINIS playtest
 on:
   push:
     branches: [main]
-    paths: ['sanguinis-web-experimental.zip', 'sanguinis-web-0.3-candidata.zip', 'sanguinis-web-0.3.1.zip']
+    paths: ['sanguinis-web-experimental.zip', 'sanguinis-web-0.3-candidata.zip', 'sanguinis-web-0.3.1.zip', 'latest/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,6 +43,13 @@ jobs:
             test -s site/0.3.1/index.html
             test -s site/0.3.1/index.wasm
             test -s site/0.3.1/index.pck
+          fi
+          if [ -d latest ]; then
+            test -s latest/index.html
+            test -s latest/index.wasm
+            test -s latest/index.pck
+            mkdir -p site/latest
+            cp -a latest/. site/latest/
           fi
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
