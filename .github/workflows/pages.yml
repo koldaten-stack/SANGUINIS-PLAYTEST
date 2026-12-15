@@ -1,0 +1,38 @@
+name: Publish compiled SANGUINIS playtest
+on:
+  push:
+    branches: [main]
+    paths: ['sanguinis-web-experimental.zip']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and extract compiled build only
+        run: |
+          set -euo pipefail
+          echo '77b8a21bb7cf9c888b642b0a7b7effb1cf4193b4e5ad4383798c4a6e029ccd23  sanguinis-web-experimental.zip' | sha256sum -c -
+          unzip -q sanguinis-web-experimental.zip -d site
+          test -s site/index.html
+          test -s site/index.wasm
+          test -s site/index.pck
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
