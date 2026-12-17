@@ -2,7 +2,7 @@ name: Publish compiled SANGUINIS playtest
 on:
   push:
     branches: [main]
-    paths: ['sanguinis-web-experimental.zip', 'sanguinis-web-0.3-candidata.zip', 'sanguinis-web-0.3.1.zip', 'latest/**', '.github/workflows/pages.yml']
+    paths: ['sanguinis-web-experimental.zip', 'sanguinis-web-0.3-candidata.zip', 'sanguinis-web-0.3.1.zip', 'latest/**', 'b07-f30c4e5/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,6 +51,24 @@ jobs:
             mkdir -p site/latest
             cp -a latest/. site/latest/
           fi
+          mkdir site/b07-f30c4e5
+          while read -r digest file; do
+            src="b07-f30c4e5/$file"
+            test -f "$src" && test ! -L "$src" || exit 1
+            echo "$digest  $src" | sha256sum -c -
+            cp "$src" site/b07-f30c4e5/
+          done <<'MANIFEST'
+          23da881fef0392ef6c3b417368502450ff17953a4b18d054beacb79433d4452a index.apple-touch-icon.png
+          5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3 index.audio.worklet.js
+          44cf73d813d7cbe3bb5f4915b2d91a4e2d4d5bb134529d53c69874beefe1f23b index.html
+          44e7564ec837660c7e25b924d17a0375819ffad005927aeff47e310f2c727f45 index.icon.png
+          8b649683883a8be172e229a0479503d50cd5245ebf87aa71fda70bf720824075 index.js
+          a039371e17f101d0ebda229c997dc871246f8287ac0bbbe5b47b6264e8f313c5 index.pck
+          3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e index.png
+          fe5cebc590758c10bc4469be5a591e28edbde5ec8f458f21baeb83db50d028b9 index.wasm
+          427436e4255543bb8ec1b3e1077fab2d9eb9fe3a8f6138a86dfaa770b42d0a43 medir.js
+          da98f46c8368773035806ea68a83e644d9a5756e78054d91845f1a9ae648d06a medir.html
+          MANIFEST
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
